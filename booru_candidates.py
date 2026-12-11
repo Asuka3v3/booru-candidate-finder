@@ -33,7 +33,8 @@ def load_seen_ids(path):
     if not path:
         return set()
     try:
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
     except OSError:
         return set()
     return set(re.findall(r"\b\d{6,}\b", text))
@@ -88,11 +89,32 @@ def self_test():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--tags", default="theresa_(arknights) lingerie")
-    ap.add_argument("--exclude", default="maid,ai_generated")
-    ap.add_argument("--limit", type=int, default=50)
-    ap.add_argument("--seen", default="")
-    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument(
+        "--tags",
+        default="theresa_(arknights) lingerie",
+        help="Space-separated Danbooru search tags (default: %(default)s)",
+    )
+    ap.add_argument(
+        "--exclude",
+        default="maid,ai_generated",
+        help="Comma-separated tags to exclude from results (default: %(default)s)",
+    )
+    ap.add_argument(
+        "--limit",
+        type=int,
+        default=50,
+        help="Maximum number of posts to fetch per query (default: %(default)s)",
+    )
+    ap.add_argument(
+        "--seen",
+        default="",
+        help="Path to a UTF-8 text/Markdown file of already-seen post IDs (6+ digits) to skip",
+    )
+    ap.add_argument(
+        "--self-test",
+        action="store_true",
+        help="Run built-in offline filter self-test and exit",
+    )
     args = ap.parse_args()
     if args.self_test:
         self_test()
