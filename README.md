@@ -37,9 +37,11 @@ See `python3 booru_candidates.py --help` for CLI options, or check
 ### How `--seen` works
 
 When `--seen <path>` is provided, the file is read as UTF-8 and all 6+ digit
-numbers (`\b\d{6,}\b`, such as Danbooru post URLs or plain IDs) are extracted
-into a skip set. Any fetched post whose `id` matches is omitted from output. If
-the file does not exist or cannot be read, it is safely ignored as an empty set.
+numbers (`(?<!\d)\d{6,}(?!\d)`, such as Danbooru post URLs or plain IDs,
+including IDs written directly against CJK text or prefixes like `post_`) are
+extracted into a skip set. Any fetched post whose `id` matches is omitted from
+output. If the file does not exist, cannot be read, or is not valid UTF-8, it
+is safely ignored as an empty set.
 
 ## Output Format (JSONL)
 

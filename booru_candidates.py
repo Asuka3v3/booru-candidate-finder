@@ -35,9 +35,9 @@ def load_seen_ids(path):
     try:
         with open(path, encoding="utf-8") as f:
             text = f.read()
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return set()
-    return set(re.findall(r"\b\d{6,}\b", text))
+    return set(re.findall(r"(?<!\d)\d{6,}(?!\d)", text))
 
 
 def filter_candidates(posts, exclude_tags, seen_ids):
@@ -88,6 +88,13 @@ def self_test():
 
 
 def main():
+    # JSONL output is UTF-8 (ensure_ascii=False); pin stdout so Windows
+    # redirection does not fall back to the ANSI code page.
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except (ValueError, OSError):
+            pass
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--tags",

@@ -144,6 +144,50 @@ class LoadSeenIdsTest(unittest.TestCase):
         self.assertEqual(load_seen_ids("/nonexistent/SEEN.md"), set())
         self.assertEqual(load_seen_ids(""), set())
 
+    def test_non_utf8_seen_file_returns_empty_set(self):
+        # A GBK/UTF-16 registry must be ignored like a missing file,
+        # not crash with UnicodeDecodeError.
+        with tempfile.NamedTemporaryFile("wb", suffix=".md", delete=False) as f:
+            f.write("已收录：1234567\n".encode("gbk"))
+            path = f.name
+        try:
+            self.assertEqual(load_seen_ids(path), set())
+        finally:
+            os.unlink(path)
+
+    def test_ids_adjacent_to_cjk_or_prefix_are_read(self):
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".md", delete=False) as f:
+            f.write("已收录1234567 post_7654321\n")
+            path = f.name
+        try:
+            self.assertEqual(load_seen_ids(path), {"1234567", "7654321"})
+        finally:
+            os.unlink(path)
+
+    def test_long_digit_runs_match_whole_not_truncated(self):
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".md", delete=False) as f:
+            f.write("long 123456789012 short 12345\n")
+            path = f.name
+        try:
+            self.assertEqual(load_seen_ids(path), {"123456789012"})
+        finally:
+            os.unlink(path)
+
+    def test_seen_file_handle_is_closed(self):
+        class TrackingFile(io.StringIO):
+            def __init__(self, text):
+                super().__init__(text)
+                self.close_called = False
+
+            def close(self):
+                self.close_called = True
+                super().close()
+
+        handle = TrackingFile("已收录 1234567\n")
+        with patch("builtins.open", return_value=handle):
+            self.assertEqual(load_seen_ids("SEEN.md"), {"1234567"})
+        self.assertTrue(handle.close_called)
+
 
 class FetchDanbooruTest(unittest.TestCase):
     @patch("urllib.request.urlopen")
@@ -212,6 +256,26 @@ class MainTest(unittest.TestCase):
         self.assertEqual(record["artist"], "画师A")
         self.assertEqual(record["score"], 42)
         self.assertEqual(stderr.getvalue().strip(), "# candidates from 3 posts")
+
+    @patch("urllib.request.urlopen")
+    def test_main_pins_stdout_to_utf8(self, mock_urlopen):
+        # Simulate Windows redirection: stdout starts as ASCII, main()
+        # must reconfigure it to UTF-8 so CJK artist names survive.
+        mock_urlopen.return_value = _mock_urlopen_response(
+            [post(1000003, "ccc", "theresa_(arknights) lingerie", artist="画师A")]
+        )
+        raw = io.BytesIO()
+        fake_stdout = io.TextIOWrapper(raw, encoding="ascii", newline="\n")
+        stderr = io.StringIO()
+        with patch.object(sys, "argv", ["booru_candidates.py"]), \
+                patch.object(sys, "stdout", fake_stdout), \
+                contextlib.redirect_stderr(stderr):
+            main()
+        fake_stdout.flush()
+        self.assertEqual(fake_stdout.encoding, "utf-8")
+        record = json.loads(raw.getvalue().decode("utf-8").splitlines()[0])
+        self.assertEqual(record["artist"], "画师A")
+        fake_stdout.detach()
 
     @patch("urllib.request.urlopen")
     def test_main_self_test_skips_network(self, mock_urlopen):
