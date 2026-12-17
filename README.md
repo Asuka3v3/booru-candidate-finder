@@ -28,7 +28,7 @@ See `python3 booru_candidates.py --help` for CLI options, or check
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `--tags` | `"theresa_(arknights) lingerie"` | Space-separated Danbooru search query tags. |
+| `--tags` | `"theresa_(arknights)"` | Space-separated Danbooru search query tags. |
 | `--exclude` | `"maid,ai_generated"` | Comma-separated tags to exclude from results. |
 | `--limit` | `50` | Maximum number of posts to fetch (`int`). |
 | `--seen` | `""` | Path to a UTF-8 text/Markdown registry file of already-seen post IDs. |
@@ -56,11 +56,11 @@ Example line (formatted for readability; actual output is one compact JSON objec
   "id": "1234567",
   "post_url": "https://danbooru.donmai.us/posts/1234567",
   "artist": "example_artist",
-  "rating": "q",
+  "rating": "g",
   "score": 42,
   "md5": "d41d8cd98f00b204e9800998ecf8427e",
   "source_candidate": "https://x.com/example_artist/status/1234567890",
-  "tags": ["lingerie", "theresa_(arknights)"]
+  "tags": ["arknights", "theresa_(arknights)"]
 }
 ```
 

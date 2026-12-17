@@ -71,11 +71,11 @@ def filter_candidates(posts, exclude_tags, seen_ids):
 
 def self_test():
     posts = [
-        {"id": 1, "md5": "aaa", "tag_string": "theresa_(arknights) lingerie",
+        {"id": 1, "md5": "aaa", "tag_string": "theresa_(arknights)",
          "tag_string_artist": "a", "rating": "e", "score": 5, "source": "https://x.com/a/status/1"},
-        {"id": 2, "md5": "bbb", "tag_string": "theresa_(arknights) maid lingerie",
+        {"id": 2, "md5": "bbb", "tag_string": "theresa_(arknights) maid",
          "tag_string_artist": "b", "rating": "e", "score": 5, "source": ""},
-        {"id": 3, "md5": "aaa", "tag_string": "theresa_(arknights) lingerie",
+        {"id": 3, "md5": "aaa", "tag_string": "theresa_(arknights)",
          "tag_string_artist": "a", "rating": "e", "score": 5, "source": ""},
         {"id": 4, "md5": "ccc", "tag_string": "theresa_(arknights) ai_generated",
          "tag_string_artist": "c", "rating": "e", "score": 5, "source": ""},
@@ -98,7 +98,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--tags",
-        default="theresa_(arknights) lingerie",
+        default="theresa_(arknights)",
         help="Space-separated Danbooru search tags (default: %(default)s)",
     )
     ap.add_argument(

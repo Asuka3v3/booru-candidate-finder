@@ -53,7 +53,7 @@ def _mock_urlopen_response(payload):
 class FilterCandidatesTest(unittest.TestCase):
     def test_excluded_tags_are_filtered(self):
         posts = [
-            post(1, "aaa", "theresa_(arknights) lingerie"),
+            post(1, "aaa", "theresa_(arknights)"),
             post(2, "bbb", "theresa_(arknights) maid"),
         ]
         got = filter_candidates(posts, {"maid"}, set())
@@ -195,7 +195,7 @@ class FetchDanbooruTest(unittest.TestCase):
         payload = [post(1001, "abc", "theresa_(arknights)")]
         mock_urlopen.return_value = _mock_urlopen_response(payload)
 
-        got = fetch_danbooru("theresa_(arknights) lingerie", 25)
+        got = fetch_danbooru("theresa_(arknights)", 25)
 
         self.assertEqual(got, payload)
         mock_urlopen.assert_called_once()
@@ -203,7 +203,7 @@ class FetchDanbooruTest(unittest.TestCase):
         kwargs = mock_urlopen.call_args.kwargs
         self.assertTrue(req.full_url.startswith(f"{DANBOORU_API}?"))
         query = urllib.parse.parse_qs(urllib.parse.urlparse(req.full_url).query)
-        self.assertEqual(query, {"tags": ["theresa_(arknights) lingerie"], "limit": ["25"]})
+        self.assertEqual(query, {"tags": ["theresa_(arknights)"], "limit": ["25"]})
         self.assertEqual(req.get_header("User-agent"), USER_AGENT)
         self.assertEqual(kwargs.get("timeout"), 30)
 
@@ -212,12 +212,12 @@ class MainTest(unittest.TestCase):
     @patch("urllib.request.urlopen")
     def test_main_outputs_jsonl_and_applies_filters(self, mock_urlopen):
         api_posts = [
-            post(1000001, "aaa", "theresa_(arknights) lingerie"),
+            post(1000001, "aaa", "theresa_(arknights)"),
             post(1000002, "bbb", "theresa_(arknights) maid"),
             post(
                 1000003,
                 "ccc",
-                "theresa_(arknights) lingerie",
+                "theresa_(arknights)",
                 artist="画师A",
                 rating="q",
                 score=42,
@@ -262,7 +262,7 @@ class MainTest(unittest.TestCase):
         # Simulate Windows redirection: stdout starts as ASCII, main()
         # must reconfigure it to UTF-8 so CJK artist names survive.
         mock_urlopen.return_value = _mock_urlopen_response(
-            [post(1000003, "ccc", "theresa_(arknights) lingerie", artist="画师A")]
+            [post(1000003, "ccc", "theresa_(arknights)", artist="画师A")]
         )
         raw = io.BytesIO()
         fake_stdout = io.TextIOWrapper(raw, encoding="ascii", newline="\n")

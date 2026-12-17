@@ -7,7 +7,7 @@ review checklist.
 ## 1. Basic character search
 
 ```bash
-python3 booru_candidates.py --tags "theresa_(arknights) lingerie" --limit 50
+python3 booru_candidates.py --tags "theresa_(arknights)" --limit 50
 ```
 
 ## 2. Exclude tags you never want to see
